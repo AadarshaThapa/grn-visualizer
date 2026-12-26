@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GRN Visualizer · Network explorer</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="analytics.css" />
+    <link rel="stylesheet" href="report.css" />
+    <script defer src="/vendor/d3.min.js"></script>
+    <script defer src="/vendor/lucide.min.js"></script>
+    <script defer src="graph-engine.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><img width="34" height="34" src="mark.svg" alt="" />GRN Visualizer</div>
+      <nav aria-label="Workspace">
+        <button data-view="explore" aria-current="page"><i data-lucide="waypoints"></i>Explore</button>
+        <button data-view="compare"><i data-lucide="git-compare-arrows"></i>Compare</button>
+        <button data-view="analytics"><i data-lucide="chart-no-axes-column"></i>Analytics</button>
+      </nav>
+      <div class="actions">
+        <button id="saved" class="iconbtn" title="Saved workspaces" aria-label="Saved workspaces">
+          <i data-lucide="folder-open"></i>
+        </button>
+        <details id="exportMenu">
+          <summary class="btn" aria-label="Export">
+            <i data-lucide="download"></i><span>Export</span><i data-lucide="chevron-down"></i>
+          </summary>
+          <div class="popover">
+            <button data-export="svg"><i data-lucide="image"></i>Network SVG</button>
+            <button data-export="links"><i data-lucide="sheet"></i>Connections CSV</button>
+            <button data-export="stats"><i data-lucide="table"></i>Analytics CSV</button>
+            <button data-export="diff" hidden><i data-lucide="git-compare"></i>Comparison CSV</button>
+            <button data-export="report"><i data-lucide="printer"></i>Print or save PDF</button>
+          </div>
+        </details>
+        <button class="btn primary" id="import"><i data-lucide="upload"></i>Import<span>data</span></button>
+      </div>
+    </header>
+    <main>
+      <div id="notice" role="alert" hidden></div>
+      <div class="toolbar" id="toolbar">
+        <div class="source" id="primarySource"></div>
+        <div class="tools">
+          <label class="search"
+            ><i data-lucide="search"></i
+            ><input
+              type="search"
+              id="search"
+              autocomplete="off"
+              placeholder="Find a gene"
+              aria-label="Find a gene"
+            /><kbd>/</kbd></label
+          >
+          <div class="suggestions" id="suggestions" hidden></div>
+          <details id="filters">
+            <summary class="btn"><i data-lucide="list-filter"></i>Filters</summary>
+            <div class="popover padded">
+              <h3>Visible connections</h3>
+              <div id="types"></div>
+              <label class="field"
+                >Minimum absolute weight<input type="number" min="0" value="0" step="any" id="minWeight"
+              /></label>
+              <label class="check"><input type="checkbox" id="hideIsolated" />Hide unconnected nodes</label>
+              <button id="clearFilters" class="textbtn">Reset filters</button>
+            </div>
+          </details>
+          <details id="layout">
+            <summary class="btn"><i data-lucide="sliders-horizontal"></i>Layout</summary>
+            <div class="popover padded">
+              <h3>Force layout</h3>
+              <label class="slider"
+                >Link distance <output>145</output
+                ><input id="linkDistance" type="range" min="60" max="300" value="145"
+              /></label>
+              <label class="slider"
+                >Node repulsion <output>315</output
+                ><input id="repulsion" type="range" min="10" max="650" value="315"
+              /></label>
+              <label class="slider"
+                >Link strength <output>60</output
+                ><input id="strength" type="range" min="5" max="100" value="60"
+              /></label>
+              <label class="slider"
+                >Gravity <output>40</output
+                ><input id="gravity" type="range" min="0" max="100" value="40"
+              /></label>
+              <button class="textbtn" id="resetLayout">Reset layout</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div id="warning" hidden></div>
+      <section id="explore" class="explorer">
+        <div id="canvas" class="card canvas">
+          <div id="legend" class="legend"></div>
+          <div class="graph" id="networkGraph"></div>
+          <div class="zoom">
+            <button class="iconbtn" data-zoom="out" aria-label="Zoom out"><i data-lucide="minus"></i></button>
+            <output id="scale">100%</output>
+            <button class="iconbtn" data-zoom="in" aria-label="Zoom in"><i data-lucide="plus"></i></button>
+            <button class="iconbtn fit" data-zoom="fit" title="Fit to view" aria-label="Fit to view">
+              <i data-lucide="scan"></i>
+            </button>
+          </div>
+          <button id="clearFocus" class="btn" hidden>Clear highlight<i data-lucide="x"></i></button>
+          <button id="expand" class="iconbtn" aria-label="Expand graph" title="Expand graph">
+            <i data-lucide="maximize-2"></i>
+          </button>
+          <div id="graphStatus" aria-live="polite"></div>
+        </div>
+        <aside class="card" id="inspector">
+          <div class="switch">
+            <button id="overviewTab" aria-pressed="true">
+              <i data-lucide="panels-top-left"></i>Overview
+            </button>
+            <button id="askTab" aria-pressed="false"><i data-lucide="sparkles"></i>Ask network</button>
+          </div>
+          <div id="overview" class="panel"></div>
+          <div id="assistant" class="panel" hidden>
+            <div class="between">
+              <h2>Ask the network</h2>
+              <button class="mode" id="modeHelp" aria-label="How questions work">
+                <span id="mode">Local</span><i data-lucide="circle-help"></i>
+              </button>
+            </div>
+            <div id="aiControls" hidden>
+              <label class="check"><input type="checkbox" id="aiMode" />Use OpenAI for questions</label>
+              <small>Only your question is sent to OpenAI. Results are computed here.</small>
+            </div>
+            <div id="conversation" aria-live="polite"></div>
+            <div id="prompts"></div>
+            <form id="askForm">
+              <textarea
+                rows="2"
+                maxlength="1000"
+                aria-label="Ask a question"
+                placeholder="Ask about this network…"
+                required
+              ></textarea>
+              <button class="iconbtn primary" aria-label="Send question">
+                <i data-lucide="arrow-up"></i>
+              </button>
+            </form>
+          </div>
+        </aside>
+      </section>
+      <section id="compare" hidden>
+        <div class="sectiontitle">
+          <div>
+            <h1>Compare networks</h1>
+            <p>Pan or zoom either graph to move both views.</p>
+          </div>
+          <button id="swap" class="btn"><i data-lucide="arrow-left-right"></i>Swap networks</button>
+        </div>
+        <div class="pairs">
+          <article class="card">
+            <header class="source" id="beforeSource"></header>
+            <div id="beforeGraph" class="graph"></div>
+          </article>
+          <article class="card">
+            <header class="source" id="afterSource"></header>
+            <div id="afterGraph" class="graph"></div>
+          </article>
+        </div>
+        <div class="between comparetools">
+          <div id="compareLegend" class="legend"></div>
+          <button class="textbtn" data-zoom="fit"><i data-lucide="scan"></i>Fit both</button>
+        </div>
+        <section class="card tablecard">
+          <div class="between">
+            <h2>Connection changes</h2>
+            <button class="textbtn" data-export="diff"><i data-lucide="download"></i>CSV</button>
+          </div>
+          <p id="changeSummary"></p>
+          <div id="changeFilters" class="chips"></div>
+          <div id="diffTable" class="scrolltable"></div>
+        </section>
+      </section>
+      <section id="analytics" hidden></section>
+      <div id="empty" aria-live="polite">Loading the network…</div>
+    </main>
+    <div id="tooltip" role="tooltip" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="modal">
+      <button class="iconbtn close" aria-label="Close"><i data-lucide="x"></i></button>
+      <section id="modalBody"></section>
+    </dialog>
+    <section id="printReport"></section>
+  </body>
+</html>

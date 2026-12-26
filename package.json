@@ -1,0 +1,36 @@
+{
+  "name": "grn-visualizer",
+  "version": "1.0.0",
+  "description": "Web application for visualizing gene regulatory networks",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "test": "node --test test/*.test.js",
+    "test:ui": "playwright test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "gene-regulatory-network",
+    "bioinformatics",
+    "visualization",
+    "d3js"
+  ],
+  "author": "",
+  "license": "BSD-3-Clause",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "d3": "^7.9.2",
+    "express": "^4.18.2",
+    "lucide": "^1.94.0",
+    "multer": "^2.5.0",
+    "xlsx": "^0.18.5",
+    "xml2js": "^0.6.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "nodemon": "^3.0.1"
+  }
+}

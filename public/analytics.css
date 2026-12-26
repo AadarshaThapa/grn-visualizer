@@ -1,0 +1,270 @@
+#analytics:not([hidden]) {
+  display: grid;
+  grid-template: 'ranking paths' max-content 'ranking structure' 1fr / minmax(0, 1fr) minmax(308px, 32%);
+  gap: 16px;
+  align-items: start;
+  --inset: clamp(16px, 1.6vw, 24px);
+}
+#analytics .card {
+  min-width: 0;
+  padding: var(--inset);
+}
+#analytics h2,
+#analytics .rank-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#analytics h2 svg {
+  width: 19px;
+  height: 19px;
+  color: var(--blue);
+}
+#analytics .metric-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#analytics .ranking {
+  grid-area: ranking;
+  overflow: hidden;
+  padding: 0;
+}
+#analytics .ranking > .between {
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: var(--inset) var(--inset) 0;
+}
+#analytics .rank-title small {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#analytics .ranking input {
+  width: min(42%, 190px);
+  min-width: 110px;
+}
+#analytics .ranking .metric-note {
+  margin: 10px var(--inset) 18px;
+  max-width: 74ch;
+}
+#analytics .scrolltable {
+  max-height: clamp(400px, 66vh, 790px);
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+#analytics table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+  font-variant-numeric: tabular-nums;
+}
+#analytics :is(th, td) {
+  padding: 12px 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+#analytics :is(th, td):first-child {
+  text-align: left;
+  padding-left: var(--inset);
+}
+#analytics :is(th, td):last-child {
+  padding-right: var(--inset);
+}
+#analytics td[colspan] {
+  color: var(--muted);
+}
+#analytics th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f6f7fa;
+}
+#analytics th button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font: inherit;
+  color: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  margin-block: -10px;
+  padding-block: 10px;
+}
+#analytics th button::after {
+  content: '↕';
+  font-size: 13px;
+  opacity: 0.65;
+}
+#analytics th[aria-sort] button,
+#analytics th button:hover {
+  color: var(--blue);
+}
+#analytics th[aria-sort='ascending'] button::after {
+  content: '↑';
+  opacity: 1;
+}
+#analytics th[aria-sort='descending'] button::after {
+  content: '↓';
+  opacity: 1;
+}
+#analytics .short-title {
+  display: none;
+}
+#analytics td button {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  text-align: left;
+  margin-block: -10px;
+  padding-block: 10px;
+}
+#analytics .degree-bar {
+  width: clamp(36px, 6vw, 90px);
+  height: 5px;
+  border-radius: 4px;
+  display: inline-block;
+  margin: 0 10px 2px 0;
+  background: linear-gradient(to right, var(--blue) var(--share), #e8edf6 var(--share));
+}
+
+#analytics .paths {
+  grid-area: paths;
+}
+#analytics form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px 8px;
+  align-items: end;
+  margin-top: 14px;
+}
+#analytics .field {
+  min-width: 0;
+  margin: 0;
+}
+#analytics select {
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+#analytics form .btn,
+#analytics .path-status {
+  grid-column: 1/-1;
+}
+#analytics form .btn {
+  justify-content: center;
+}
+#analytics form .btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#analytics .path-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#analytics .path-status strong {
+  font-weight: 550;
+  color: var(--ink);
+  max-height: 5.8em;
+  overflow: auto;
+}
+#analytics .path-status span {
+  white-space: nowrap;
+}
+
+#analytics .structure {
+  grid-area: structure;
+}
+#analytics .structure section {
+  padding-top: 16px;
+}
+#analytics .structure section + section {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#analytics .structure h3 {
+  font-weight: 600;
+  font-size: 14px;
+}
+#analytics .structure .metric-note {
+  margin-top: 4px;
+}
+#analytics .group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+  max-height: 11rem;
+  overflow: auto;
+}
+#analytics .group {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--blue);
+  background: #eef3ff;
+  border-radius: 6px;
+  padding: 7px 9px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#analytics .group:hover {
+  background: #dce7ff;
+}
+#analytics .group:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 1050px) {
+  #analytics .degree-bar {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  #analytics:not([hidden]) {
+    grid-template: 'paths' auto 'ranking' auto 'structure' auto / minmax(0, 1fr);
+  }
+  #analytics .degree-bar {
+    display: inline-block;
+  }
+}
+@media (max-width: 640px) {
+  #analytics .degree-bar,
+  #analytics .long-title {
+    display: none;
+  }
+  #analytics .short-title {
+    display: inline;
+  }
+  #analytics :is(th, td) {
+    padding: 11px 5px;
+    font-size: 12px;
+  }
+  #analytics :is(th, td):first-child {
+    padding-left: 11px;
+  }
+  #analytics :is(th, td):last-child {
+    padding-right: 11px;
+  }
+  #analytics th button {
+    gap: 2px;
+  }
+  #analytics td button {
+    max-width: 20vw;
+  }
+  #analytics .ranking > .between {
+    gap: 12px;
+  }
+  #analytics .ranking input {
+    flex: 1 1 122px;
+  }
+}
